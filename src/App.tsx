@@ -22,10 +22,13 @@ import "./plugins/watch-experience.css";
 import "./plugins/refined-pages.css";
 import ImmersiveHome from "./plugins/ImmersiveHome";
 import { runBack } from "./back";
+import { useDpadNavigation } from "./tvFocus";
 import { addPluginListener, invoke } from "@tauri-apps/api/core";
 export default function App() { return <HostProvider><Application/></HostProvider>; }
 function Application() {
   const app=useStore(),host=useHost(),[collapsed,setCollapsed]=useState(false),top=app.stack[app.stack.length-1];
+  // TV 遥控器方向键导航：非播放态接管方向键，播放态让给播放器快进/切集
+  useDpadNavigation({ enabled: app.tvMode, playerActive: app.watching, resetKey: `${app.tab}|${top?.key||""}` });
   const backRef=useRef(()=>{});
   backRef.current=()=>{if(runBack(10))return;if(app.fs){app.setFs(false);return;}if(document.fullscreenElement){void document.exitFullscreen();return;}if(runBack())return;if(app.stack.length)app.pop();else if(app.tab!=="home")app.setTab("home");else void invoke("plugin:app|exit",{code:0}).catch(()=>{});};
   useEffect(()=>{if(app.platform!=="android")return;let disposed=false;let listener:{unregister:()=>Promise<void>}|undefined;void addPluginListener("app","back-button",()=>backRef.current()).then(l=>{if(disposed)void l.unregister();else listener=l;}).catch(()=>{});return()=>{disposed=true;void listener?.unregister();};},[app.platform]);

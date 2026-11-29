@@ -40,6 +40,7 @@ export default function ApplicationSettings({ onBack }: { onBack: () => void }) 
     </div>
     <div className="flex-1 min-h-0 scroll-y px-4 pt-1 pb-10"><div className="refined-settings-grid"><Notice error={error||app.error}/><div className="refined-settings-column">
       <Section title="外观"><Setting icon={app.theme==="dark"?<IMoon size={16}/>:<ISun size={16}/>} title="深色外观" description="切换应用的深色与浅色外观"><Toggle label="深色外观" on={app.theme==="dark"} onChange={on=>app.setTheme(on?"dark":"light")}/></Setting>
+        <Setting icon={<IGrid size={16}/>} title="遥控器导航" description={isMobile?"用电视/机顶盒遥控器的方向键移动焦点、确定键打开": "用方向键移动焦点（TV 模式）"}><Toggle label="遥控器导航" on={app.tvMode} onChange={app.setTvMode}/></Setting>
         <Setting icon={<IGrid size={16}/>} title="每行卡片数"><select className="settings-select" aria-label="每行卡片数" value={app.cardColumns} onChange={e=>app.setCardColumns(Number(e.target.value))}><option value={0}>自动</option>{[4,5,6,7,8].map(n=><option value={n} key={n}>{n}</option>)}</select></Setting>
         <Setting icon={<IGrid size={16}/>} title="启动后打开"><select className="settings-select" aria-label="启动后打开" value={app.startPage} onChange={e=>app.setStartPage(e.target.value as Tab)}><option value="home">首页</option><option value="search">搜索</option><option value="category">分类</option><option value="profile">我的</option></select></Setting>
       </Section>

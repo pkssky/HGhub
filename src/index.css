@@ -548,3 +548,51 @@ html.theme-light .article-body { color: rgba(20,24,30,.82); }
 .hg-tabbar button:focus-visible,
 .hg-player-ui button:focus,
 .hg-player-ui button:focus-visible { outline: none; }
+
+/* ===================================================================
+   TV / 遥控器模式（html.tv-mode）
+   —— 仅在开启遥控器导航时恢复并强化焦点框。普通触屏/桌面保持原状。
+   遥控器没有鼠标，焦点框是用户唯一能确认「当前选中谁」的反馈，
+   所以这里必须给出高对比度、足够粗的高亮 + 轻微放大。
+   =================================================================== */
+html.tv-mode,
+html.tv-mode * { cursor: default; }
+html.tv-mode button,
+html.tv-mode a,
+html.tv-mode [role="button"],
+html.tv-mode input,
+html.tv-mode select,
+html.tv-mode summary { cursor: pointer; }
+
+/* 焦点框：恢复被上面 outline:none 抹掉的所有控件 */
+html.tv-mode :is(button, a[href], input, select, textarea, summary, [tabindex], [role="button"]):focus,
+html.tv-mode :is(button, a[href], input, select, textarea, summary, [tabindex], [role="button"]):focus-visible,
+html.tv-mode [data-tvfocus="1"] {
+  outline: 3px solid #7dd3ff !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 5px rgba(96,205,255,.30), 0 0 22px rgba(96,205,255,.45) !important;
+  position: relative;
+  z-index: 3;
+  border-radius: inherit;
+}
+
+/* 卡片/列表项：焦点时轻微放大，远距离也能看清选中态 */
+html.tv-mode :is(.hpp-media-card, .legacy-row-card, .hpp-local-entry, .refined-card, .win-nav-item):focus,
+html.tv-mode :is(.hpp-media-card, .legacy-row-card, .hpp-local-entry, .refined-card, .win-nav-item)[data-tvfocus="1"] {
+  transform: scale(1.045);
+  transition: transform .14s cubic-bezier(.2,0,0,1), box-shadow .14s;
+}
+/* 播放器控制条按钮在 TV 模式下也要有焦点框（覆盖 .hg-player-ui button:focus{outline:none}） */
+html.tv-mode .hg-player-ui button:focus,
+html.tv-mode .hg-player-ui button:focus-visible,
+html.tv-mode .hg-tabbar button:focus,
+html.tv-mode .hg-tabbar button:focus-visible,
+html.tv-mode .player-control:focus,
+html.tv-mode .player-control:focus-visible {
+  outline: 3px solid #7dd3ff !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(96,205,255,.32) !important;
+}
+/* 播放页隐藏/闲置态下，焦点控件应强制重新显形，避免「焦点丢失」错觉 */
+html.tv-mode .player-root.is-idle .desktop-controls:focus-within,
+html.tv-mode .player-root.is-idle .desktop-controls:has([data-tvfocus="1"]) { opacity: 1; pointer-events: auto; }
